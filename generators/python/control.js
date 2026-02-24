@@ -22,11 +22,24 @@ goog.provide('Blockly.Python.control');
 
 goog.require('Blockly.Python');
 
-
+// 等待事件
 Blockly.Python['control_wait'] = function(block) {
   var arg0 = Blockly.Python.valueToCode(block, 'DURATION',
-      Blockly.Python.ORDER_FUNCTION_CALL);
-  var code = "sleep(" + arg0 + " * 1000" + ")\n";
+    Blockly.Python.ORDER_FUNCTION_CALL);
+  var code;
+
+  if (block.getRootBlock().type === 'event_whenmicropythonbegin') 
+  {
+    // micropython 使用 time.sleep(s)
+    //Blockly.Python.imports_ = Blockly.Python.imports_ || {};
+    Blockly.Python.imports_['time_sleep'] = 'import time';
+    code = 'time.sleep(' + arg0 + ')\n';
+  }
+  else
+  {
+    code = "sleep(" + arg0 + " * 1000" + ")\n";
+  }
+
   return code;
 };
 
@@ -50,8 +63,15 @@ Blockly.Python['control_forever'] = function(block) {
   branch = Blockly.Python.addLoopTrap(branch, block.id);
 
   var code = "while True:\n";
-  code += branch;
+  if (branch) 
+  {
+    code += branch;
+  }else
+  {
+    code += Blockly.Python.INDENT + "pass\n";
+  }
 
+  // microbit 特殊处理
   if (block.getRootBlock().type === 'event_whenmicrobitbegin') {
     Blockly.Python.firstLoop = false;
     code += Blockly.Python.INDENT + "repeat()\n";
@@ -102,8 +122,11 @@ Blockly.Python['control_wait_until'] = function(block) {
   var argument = Blockly.Python.valueToCode(block, 'CONDITION',
       Blockly.Python.ORDER_UNARY_POSTFIX) || 'False';
   var code = "while not " + argument + ":\n";
+
   if (block.getRootBlock().type === 'event_whenmicrobitbegin') {
     code += Blockly.Python.INDENT + "repeat()\n";
+  } else {
+    code += Blockly.Python.INDENT + "pass\n";
   }
   return code;
 };
@@ -119,6 +142,8 @@ Blockly.Python['control_repeat_until'] = function(block) {
   code += branch;
   if (block.getRootBlock().type === 'event_whenmicrobitbegin') {
     code += Blockly.Python.INDENT + "repeat()\n";
+  } else {
+    code += Blockly.Python.INDENT + "pass\n";
   }
   return code;
 };

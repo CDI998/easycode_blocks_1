@@ -146,3 +146,17 @@ Blockly.Python['event_whenmicrobitgesture'] = function(block) {
   Blockly.Python.libraries_["def on_" + sta + i] = code;
   return null;
 };
+
+/*  补充树莓派的micopython cdi start */
+
+Blockly.Python['event_whenmicropythonbegin'] = function(block) {
+  Blockly.Python.imports_["micropython"] = "from machine import *";
+
+  var code = "";
+  var nextBlock = block.nextConnection && block.nextConnection.targetBlock();
+  if (!nextBlock) {
+    code += "pass\n";
+  }
+  return code;
+};
+/*  补充树莓派的micopython cdi stop */  

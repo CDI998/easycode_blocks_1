@@ -28,6 +28,7 @@ Blockly.Python['microbit_pin_setDigitalOutput'] = function(block) {
   var level = Blockly.Python.valueToCode(block, 'LEVEL', Blockly.Python.ORDER_FUNCTION_CALL) || 'LOW';
 
   var code = "pin" + pin + ".write_digital(" + level + ")\n";
+
   return code;
 };
 

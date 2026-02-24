@@ -97,6 +97,7 @@ Blockly.Python.firstLoop = true;
  * @param {!Blockly.Workspace} workspace Workspace to generate code from.
  */
 Blockly.Python.init = function(workspace) {
+
   // Create a dictionary of imports to be printed at head.
   Blockly.Python.imports_ = Object.create(null);
   // Create a dictionary of custom founction definitions to be printed after imports.
@@ -112,6 +113,8 @@ Blockly.Python.init = function(workspace) {
   Blockly.Python.setups_ = Object.create(null);
   // Create a dictionary of loops to be printed after code.
   Blockly.Python.loops_ = Object.create(null);
+  // cdi 新增：初始化 definitions_，用于存放全局函数和 PWM 等定义
+  Blockly.Python.definitions_ = Object.create(null);
 
   if (!Blockly.Python.variableDB_) {
     Blockly.Python.variableDB_ =
@@ -144,6 +147,11 @@ Blockly.Python.finish = function(code) {
   for (var name in Blockly.Python.imports_) {
     imports.push(Blockly.Python.imports_[name]);
   }
+  // Convert the definitions dictionary into a list.
+  var definitions = [];
+  for (var name in Blockly.Python.definitions_) {
+    definitions.push(Blockly.Python.definitions_[name]);
+  }
   // Convert the custom function definitions dictionary into a list.
   var customFunctions = [];
   for (var name in Blockly.Python.customFunctions_) {
@@ -174,6 +182,10 @@ Blockly.Python.finish = function(code) {
   // imports
   if (imports.length !== 0) {
     ret += imports.join('\n') + "\n\n";
+  }
+  // definitions
+  if (definitions.length != 0) {
+    ret += definitions.join('\n') + "\n\n";
   }
   // custom function definitions
   if (customFunctions.length !== 0) {
@@ -220,6 +232,7 @@ Blockly.Python.finish = function(code) {
   }
 
   // Clean up temporary data.
+  delete Blockly.Python.definitions_;
   delete Blockly.Python.imports_;
   delete Blockly.Python.libraries_;
   delete Blockly.Python.variables_;
@@ -278,7 +291,7 @@ Blockly.Python.scrub_ = function(block, code) {
   // mean's it is in a function or it is custom function, add indent
   // at start of every line.
   if (block.getSurroundParent() === null && code !== "" && block.previousConnection !== null
-    && block.getTopStackBlock().type !== 'event_whenmicrobitbegin') {
+    && block.getTopStackBlock().type !== 'event_whenmicrobitbegin' && block.getTopStackBlock().type !== 'event_whenmicropythonbegin') {
     // Add indent at start except custom function
     if (block.type !== 'procedures_definition'
       && block.type !== 'procedures_prototype') {
